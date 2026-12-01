@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import api from '../services/api';
 
 export default function ArticleDetail() {
@@ -8,6 +9,7 @@ export default function ArticleDetail() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const user = useSelector((state) => state.auth.user);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -60,33 +62,46 @@ export default function ArticleDetail() {
       <div style={{ marginTop: '24px', paddingTop: '14px', borderTop: '1px solid #e2e8f0' }}>
         <Link to="/articles" style={{ color: '#2563eb', fontWeight: '600', textDecoration: 'none' }}>&larr; Retour a la liste</Link>
       </div>
-      <button
-        onClick={handleDelete}
-        style={{
-          marginLeft: '730px',
-          backgroundColor: '#dc2626',
-          color: 'white',
-          padding: '10px 16px',
-          border: 'none',
-          borderRadius: '6px',
-          cursor: 'pointer'
-        }}
-      >
-        Supprimer
-      </button>
-      <Link
-        to={`/articles/${id}/edit`}
-        style={{
-          marginLeft: '10px',
-          padding: '10px 16px',
-          backgroundColor: '#2563eb',
-          color: 'white',
-          textDecoration: 'none',
-          borderRadius: '6px'
-        }}
-      >
-        Modifier
-      </Link>
+      {user && (
+        <div
+          style={{
+            display: 'flex',
+            gap: '10px',
+            marginTop: '20px',
+            flexWrap: 'wrap'
+          }}
+        >
+          <button
+            onClick={() => navigate(`/articles/${id}/edit`)}
+            style={{
+              padding: '10px 18px',
+              backgroundColor: '#2563eb',
+              color: 'white',
+              border: 'none',
+              borderRadius: '7px',
+              cursor: 'pointer',
+              fontWeight: '600'
+            }}
+          >
+            Modifier
+          </button>
+
+          <button
+            onClick={handleDelete}
+            style={{
+              padding: '10px 18px',
+              backgroundColor: '#dc2626',
+              color: 'white',
+              border: 'none',
+              borderRadius: '7px',
+              cursor: 'pointer',
+              fontWeight: '600'
+            }}
+          >
+            Supprimer
+          </button>
+        </div>
+      )}
     </article>
   );
 }

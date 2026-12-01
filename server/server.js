@@ -1,5 +1,7 @@
 import express from 'express';
 import cors from 'cors';
+import authRoutes from './routes/authRoutes.js';
+import { protect } from './middleware/authMiddleware.js';
 
 const app = express();
 const PORT = 5000;
@@ -9,6 +11,8 @@ app.use(cors({ origin: ['http://localhost:5173', 'http://127.0.0.1:5173'] }));
 
 // 2. Parser automatiquement le corps JSON des requetes POST
 app.use(express.json());
+
+app.use('/api/auth', authRoutes);
 
 // Base d'articles initiale (simulant la collection MongoDB)
 let articles = [
@@ -58,7 +62,7 @@ app.get('/api/articles/:id', (req, res) => {
 });
 
 // POST /api/articles : Ajoute un nouvel article
-app.post('/api/articles', (req, res) => {
+app.post('/api/articles', protect, (req, res) => {
   const { titre, categorie, contenu, auteur } = req.body;
   if (!titre || !contenu) {
     return res.status(400).json({ message: 'Le titre et le contenu sont obligatoires.' });
@@ -67,14 +71,14 @@ app.post('/api/articles', (req, res) => {
     id: Date.now(),
     titre,
     categorie: categorie || 'Architecture',
-    auteur: auteur || 'Etudiant Polytechnique',
+    auteur: auteur || req.user.name || 'Etudiant Polytechnique',
     contenu
   };
   articles = [nouvelArticle, ...articles];
   res.status(201).json(nouvelArticle);
 });
 
-app.put('/api/articles/:id', (req, res) => {
+app.put('/api/articles/:id', protect, (req, res) => {
   const id = parseInt(req.params.id);
   const { titre, categorie, contenu } = req.body;
 
@@ -94,7 +98,7 @@ app.put('/api/articles/:id', (req, res) => {
 });
 
 // DELETE /api/articles/:id : Supprime un article
-app.delete('/api/articles/:id', (req, res) => {
+app.delete('/api/articles/:id', protect, (req, res) => {
   const id = parseInt(req.params.id, 10);
   articles = articles.filter((a) => a.id !== id);
   res.status(200).json({ message: 'Article supprime avec succes.', id });
