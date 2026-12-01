@@ -78,7 +78,11 @@ export default function ArticleList() {
               <span className="badge">{article.categorie}</span>
               <h3 style={{ fontSize: '1.2rem', margin: '10px 0 6px' }}>{article.titre}</h3>
               <p style={{ fontSize: '0.85rem', color: '#64748b' }}>Auteur : {article.auteur}</p>
-              <p style={{ marginTop: '10px', color: '#334155' }}>{article.contenu}</p>
+              <p style={{ marginTop: '10px', color: '#334155' }}>
+                {article.contenu.length > 150
+                  ? article.contenu.substring(0, 150) + '...'
+                  : article.contenu}
+              </p>
             </div>
             <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #f1f5f9' }}>
               <Link to={`/articles/${article.id}`} style={{ color: '#2563eb', fontWeight: '600', textDecoration: 'none' }}>

@@ -8,7 +8,31 @@ export default function ArticleCreate() {
   const [contenu, setContenu] = useState('');
   const [erreur, setErreur] = useState('');
 
+  const [loadingAI, setLoadingAI] = useState(false);
+
   const navigate = useNavigate();
+
+  const handleGenererIA = async () => {
+    if (!titre.trim()) {
+      return setErreur('Saisissez d’abord un titre.');
+    }
+
+    try {
+      setErreur('');
+      setLoadingAI(true);
+
+      // L'intercepteur Axios ajoute automatiquement le JWT.
+      const res = await api.post('/ai/draft', { titre });
+
+      setContenu(res.data.brouillon);
+    } catch (err) {
+      setErreur(
+        err.response?.data?.message || 'Erreur assistant Gemini.'
+      );
+    } finally {
+      setLoadingAI(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -40,6 +64,21 @@ export default function ArticleCreate() {
           <label style={{ display: 'block', fontWeight: 'bold', fontSize: '0.85rem', marginBottom: '4px' }}>Titre</label>
           <input type="text" value={titre} onChange={(e) => setTitre(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }} />
         </div>
+        <button
+          type="button"
+          onClick={handleGenererIA}
+          disabled={loadingAI}
+          style={{
+            background: '#7c3aed',
+            color: 'white',
+            padding: '10px',
+            border: 'none',
+            borderRadius: '6px',
+            cursor: loadingAI ? 'not-allowed' : 'pointer'
+          }}
+        >
+          {loadingAI ? 'Génération Gemini...' : '✨ Générer brouillon (Gemini)'}
+        </button>
         <div>
           <label style={{ display: 'block', fontWeight: 'bold', fontSize: '0.85rem', marginBottom: '4px' }}>Categorie</label>
           <select value={categorie} onChange={(e) => setCategorie(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}>
